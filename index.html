@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel Mastery · ပညာရေး သင်တန်း</title>
+  <!-- Font Awesome loaded asynchronously to not block rendering -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'">
+  <style>
+    /* ===== OPTIMIZED CSS ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+      background: #f5f7fb; color: #1e293b; height: 100vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .app-window { display: flex; flex-direction: column; height: 100vh; width: 100%; background: #fff; }
+
+    /* Header */
+    .app-header {
+      background: #1e3a5f; color: #fff; padding: 0.9rem 1.8rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.8rem; border-bottom: 4px solid #2b6c9e;
+    }
+    .logo-area { display: flex; align-items: center; gap: 1rem; }
+    .logo-icon {
+      background: #2b6c9e; width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #fff;
+    }
+    .app-title { font-weight: 600; font-size: 1.3rem; letter-spacing: 0.3px; }
+    .app-title small { font-size: 0.8rem; font-weight: 400; opacity: 0.8; display: block; margin-top: 2px; color: #cbd5e1; }
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+    .lang-toggle {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; padding: 0.4rem 1rem; border-radius: 30px; font-size: 0.8rem;
+      font-weight: 500; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px;
+    }
+    .lang-toggle:hover { background: rgba(255,255,255,0.25); }
+    .progress-badge {
+      background: #2b6c9e; padding: 0.4rem 1.2rem; border-radius: 30px;
+      font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Layout */
+    .main-layout { display: flex; flex: 1; overflow: hidden; }
+    .sidebar {
+      width: 340px; background: #fff; border-right: 1px solid #e2e8f0;
+      display: flex; flex-direction: column; overflow-y: auto;
+      padding: 1.2rem 0.8rem; flex-shrink: 0; gap: 1.5rem;
+    }
+    .level-section { margin-bottom: 0.5rem; }
+    .level-header {
+      display: flex; align-items: center; gap: 10px; padding: 0.6rem 1rem;
+      background: #f1f5f9; border-radius: 12px; font-weight: 600;
+      color: #1e3a5f; margin-bottom: 0.8rem; font-size: 0.95rem;
+    }
+    .level-header i { color: #2b6c9e; width: 20px; }
+    .lesson-list { display: flex; flex-direction: column; gap: 4px; }
+    .lesson-item {
+      display: flex; align-items: center; gap: 12px; padding: 0.7rem 1rem;
+      border-radius: 10px; cursor: pointer; transition: 0.15s;
+      border-left: 4px solid transparent; font-size: 0.9rem; color: #334155;
+    }
+    .lesson-item:hover { background: #f8fafc; border-left-color: #94a3b8; }
+    .lesson-item.active { background: #eef6ff; border-left-color: #2b6c9e; color: #1e3a5f; font-weight: 600; }
+    .lesson-item .lesson-num {
+      background: #e2e8f0; width: 24px; height: 24px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; color: #475569; flex-shrink: 0;
+    }
+    .lesson-item.active .lesson-num { background: #2b6c9e; color: #fff; }
+    .lesson-item .lesson-title { flex: 1; }
+    .lesson-item .lesson-title small { display: block; font-size: 0.7rem; font-weight: 400; color: #64748b; margin-top: 2px; }
+    .lesson-item.active .lesson-title small { color: #3b6e9e; }
+
+    /* Content */
+    .content-panel { flex: 1; overflow-y: auto; padding: 2rem 2.5rem; background: #fff; }
+    .lesson-content { max-width: 920px; margin: 0 auto; }
+    .lesson-badge {
+      display: inline-block; background: #eef6ff; color: #2b6c9e;
+      font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.8rem;
+      border-radius: 30px; letter-spacing: 0.3px; margin-bottom: 0.8rem;
+    }
+    .lesson-heading { font-size: 1.9rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem; line-height: 1.2; }
+    .lesson-subheading {
+      font-size: 1.1rem; color: #475569; font-weight: 400;
+      margin-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.8rem;
+    }
+    .portion-card {
+      background: #f8fafc; border-radius: 16px; padding: 1.5rem 1.8rem;
+      margin-bottom: 1.8rem; border: 1px solid #eef2f6;
+    }
+    .portion-title {
+      display: flex; align-items: center; gap: 10px; font-size: 1.2rem;
+      font-weight: 600; color: #1e293b; margin-bottom: 1rem;
+    }
+    .portion-title i { color: #2b6c9e; background: #e0edfa; padding: 6px; border-radius: 10px; font-size: 0.9rem; width: 32px; text-align: center; }
+    .bilingual-block { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1rem 0; }
+    .bilingual-block .en { font-size: 0.95rem; line-height: 1.6; color: #1e293b; white-space: pre-wrap; }
+    .bilingual-block .mm { font-size: 0.95rem; line-height: 1.8; color: #1e3a5f; font-family: 'Padauk', 'Myanmar Text', 'Segoe UI', sans-serif; white-space: pre-wrap; }
+    .bilingual-block .en strong, .bilingual-block .mm strong { color: #0f172a; }
+    .step-list { list-style: none; counter-reset: step-counter; margin: 0.8rem 0; }
+    .step-list li { counter-increment: step-counter; display: flex; gap: 12px; padding: 0.5rem 0; align-items: flex-start; font-size: 0.95rem; line-height: 1.5; }
+    .step-list li::before {
+      content: counter(step-counter); background: #2b6c9e; color: #fff;
+      width: 26px; height: 26px; border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+    }
+    .exercise-box { background: #f0f7ff; border-left: 6px solid #2b6c9e; border-radius: 12px; padding: 1.2rem 1.8rem; margin: 1.2rem 0; }
+    .exercise-box h4 { display: flex; align-items: center; gap: 8px; color: #1e3a5f; font-size: 1rem; margin-bottom: 0.6rem; }
+    .exercise-box h4 i { color: #2b6c9e; }
+    .exercise-box ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .exercise-box ul li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #334155; }
+    .exercise-box ul li i { color: #2b6c9e; font-size: 0.7rem; }
+    .img-placeholder {
+      background: #f1f5f9; border-radius: 14px; padding: 2rem 1rem;
+      text-align: center; color: #64748b; border: 2px dashed #cbd5e1;
+      margin: 1rem 0; font-size: 0.9rem; display: flex;
+      flex-direction: column; align-items: center; gap: 8px;
+    }
+    .img-placeholder i { font-size: 2.5rem; color: #94a3b8; }
+
+    /* Excel Table Styles */
+    .excel-grid-wrap {
+      overflow-x: auto; margin: 1rem 0; background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 4px;
+    }
+    .excel-grid { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #fff; }
+    .excel-grid th, .excel-grid td { border: 1px solid #e2e8f0; padding: 0.4rem 0.8rem; vertical-align: top; white-space: nowrap; }
+    .excel-grid thead th { background: #f1f5f9; color: #475569; font-weight: 600; text-align: center; padding: 0.2rem 0.8rem; font-size: 0.75rem; user-select: none; }
+    .excel-grid td.row-num { background: #f8fafc; color: #94a3b8; text-align: center; font-weight: 600; font-size: 0.75rem; width: 35px; user-select: none; }
+    .excel-grid tr:nth-child(even) td:not(.row-num) { background: #fafbfc; }
+    .excel-grid tr:hover td:not(.row-num) { background: #f0f7ff; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { width: 280px; }
+      .content-panel { padding: 1.5rem; }
+      .bilingual-block { grid-template-columns: 1fr; gap: 0.8rem; }
+    }
+    @media (max-width: 700px) {
+      .main-layout { flex-direction: column; }
+      .sidebar { width: 100%; max-height: 240px; border-right: none; border-bottom: 1px solid #e2e8f0; }
+      .app-header { flex-direction: column; align-items: stretch; gap: 0.6rem; padding: 0.8rem; }
+      .header-actions { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-window">
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fas fa-file-excel"></i></div>
+        <div class="app-title">
+          Excel Mastery · ပညာရေး သင်တန်း
+          <small>Step-by-Step · Portion-by-Portion · Level-by-Level</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="lang-toggle" id="langToggle"><i class="fas fa-globe"></i> <span>EN / မြန်မာ</span></button>
+        <div class="progress-badge"><i class="fas fa-chart-line"></i> <span id="progressText">0 / 20 Lessons</span></div>
+      </div>
+    </header>
+    <div class="main-layout">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="content-panel" id="contentPanel"></main>
+    </div>
+  </div>
+
+  <script>
+    // Helper to generate Excel-style table HTML
+    function createExcelTable(headers, rows) {
+      const numCols = headers.length;
+      let colLetters = '';
+      for (let i = 0; i < numCols; i++) colLetters += `<th>${String.fromCharCode(65 + i)}</th>`;
+
+      let headerRow = `<tr><td class="row-num">#</td>`;
+      headers.forEach(h => { headerRow += `<td style="font-weight:600;">${h}</td>`; });
+      headerRow += `</tr>`;
+
+      let dataRows = '';
+      rows.forEach((row, index) => {
+        dataRows += `<tr><td class="row-num">${index + 1}</td>`;
+        row.forEach(cell => { dataRows += `<td>${cell}</td>`; });
+        dataRows += `</tr>`;
+      });
+
+      return `
+        <div class="excel-grid-wrap">
+          <table class="excel-grid">
+            <thead><tr><th></th>${colLetters}</tr></thead>
+            <tbody>${headerRow}${dataRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // CURRICULUM DATA (Same content, no changes)
+    // ============================================================
+    const curriculum = {
+      beginner: {
+        label: { en: 'Beginner Level', mm: 'အခြေခံ အဆင့်' },
+        icon: 'fa-seedling',
+        lessons: [
+          {
+            id: 'L01',
+            title: { en: 'Introduction to Excel', mm: 'Excel မိတ်ဆက်' },
+            subtitle: { en: 'What Excel is & why it matters', mm: 'Excel ဆိုတာ ဘာလဲ၊ ဘာကြောင့် အရေးကြီးလဲ' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Windows Start ကိုနှိပ်ပါ။\n2. Search box တွင် Excel ဟုရိုက်ပါ။\n3. Microsoft Excel ကိုဖွင့်ပါ။\n4. Blank Workbook ကိုရွေးပါ။\n5. Ctrl+S နှိပ်ပါ။\n6. သိမ်းမည့် folder ကိုရွေးပြီး Excel_Beginner_Practice ဟုအမည်ပေးပါ။\n7. Save ကိုနှိပ်ပါ။',
+                mm: '၁။ Windows Start ကိုနှိပ်ပါ။\n၂။ Search box တွင် Excel ဟုရိုက်ပါ။\n၃။ Microsoft Excel ကိုဖွင့်ပါ။\n၄။ Blank Workbook ကိုရွေးပါ။\n၅။ Ctrl+S နှိပ်ပါ။\n၆။ သိမ်းမည့် folder ကိုရွေးပြီး Excel_Beginner_Practice ဟုအမည်ပေးပါ။\n၇။ Save ကိုနှိပ်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Excel ကို ဘာအတွက်သုံးသလဲ။', 'Workbook ဆိုတာဘာလဲ။', 'Blank Workbook ကို ဘယ်မှာရွေးသလဲ။', 'Ctrl+S က ဘာလုပ်သလဲ။', 'Excel ကို အသုံးပြုနိုင်သော လုပ်ငန်း ၃ ခုရေးပါ။', 'Excel ဖိုင် extension တစ်ခုရေးပါ။', 'Excel ကို ဖွင့်ရန် Start မှာ ဘာရိုက်မလဲ။', 'ဖိုင်ကို မသိမ်းဘဲပိတ်လျှင် ဘာအန္တရာယ်ရှိသလဲ။', 'Excel မှာ စာရင်းဇယားပြုလုပ်နိုင်သလား။', 'ဖိုင်အမည်ကို မိမိစိတ်ကြိုက်ပေးနိုင်သလား။'],
+                  mm: ['၁။ Excel ကို ဘာအတွက်သုံးသလဲ။', '၂။ Workbook ဆိုတာဘာလဲ။', '၃။ Blank Workbook ကို ဘယ်မှာရွေးသလဲ။', '၄။ Ctrl+S က ဘာလုပ်သလဲ။', '၅။ Excel ကို အသုံးပြုနိုင်သော လုပ်ငန်း ၃ ခုရေးပါ။', '၆။ Excel ဖိုင် extension တစ်ခုရေးပါ။', '၇။ Excel ကို ဖွင့်ရန် Start မှာ ဘာရိုက်မလဲ။', '၈။ ဖိုင်ကို မသိမ်းဘဲပိတ်လျှင် ဘာအန္တရာယ်ရှိသလဲ။', '၉။ Excel မှာ စာရင်းဇယားပြုလုပ်နိုင်သလား။', '၁၀။ ဖိုင်အမည်ကို မိမိစိတ်ကြိုက်ပေးနိုင်သလား။']
+                }
+              },
+              {
+                title: { en: 'Practical Workspace', mm: 'လက်တွေ့လုပ်ရန်နေရာ' },
+                en: 'Type your own notes or complete the teacher\'s live demonstration here.',
+                mm: 'သင့်ကိုယ်ပိုင် မှတ်စုများကို ဤနေရာတွင် ရိုက်ထည့်ပါ သို့မဟုတ် ဆရာပြသသည့် လုပ်ဆောင်ချက်များကို လိုက်လုပ်ပါ။',
+                steps: [], exercise: null
+              }
+            ]
+          },
+          {
+            id: 'L02',
+            title: { en: 'Excel Interface', mm: 'Excel မျက်နှာပြင်' },
+            subtitle: { en: 'Tour of the main window', mm: 'ပင်မမျက်နှာပြင်ကို လေ့လာခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Blank Workbook ကိုဖွင့်ပါ။\n2. Home, Insert, Page Layout, Formulas, Data, Review, View Tab များကို တစ်ခုချင်းနှိပ်ပါ။\n3. Name Box ကိုနှိပ်ပြီး A1 ဟုရိုက်ကာ Enter နှိပ်ပါ။\n4. Formula Bar ကိုကြည့်ပါ။\n5. အောက်ခြေရှိ Sheet Tab နှင့် Status Bar ကိုရှာပါ။\n6. Zoom Slider ကိုရွှေ့ပြီး 100% ပြန်ထားပါ။',
+                mm: '၁။ Blank Workbook ကိုဖွင့်ပါ။\n၂။ Home, Insert, Page Layout, Formulas, Data, Review, View Tab များကို တစ်ခုချင်းနှိပ်ပါ။\n၃။ Name Box ကိုနှိပ်ပြီး A1 ဟုရိုက်ကာ Enter နှိပ်ပါ။\n၄။ Formula Bar ကိုကြည့်ပါ။\n၅။ အောက်ခြေရှိ Sheet Tab နှင့် Status Bar ကိုရှာပါ။\n၆။ Zoom Slider ကိုရွှေ့ပြီး 100% ပြန်ထားပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Ribbon ဆိုတာဘာလဲ။', 'Home Tab မှာ ဘာလုပ်နိုင်သလဲ။', 'Insert Tab ကို ဘာအတွက်သုံးသလဲ။', 'Name Box က ဘာပြသလဲ။', 'Formula Bar ရဲ့ အလုပ်ကဘာလဲ။', 'Sheet Tab ကို ဘယ်နေရာမှာတွေ့သလဲ။', 'Status Bar က ဘာပြသနိုင်သလဲ။', 'Zoom ကို ဘယ်လိုပြောင်းသလဲ။', 'Data Tab ကို ဘယ်အချိန်သုံးသလဲ။', 'Formula Bar နဲ့ Name Box ကွာခြားချက်ရေးပါ။'],
+                  mm: ['၁။ Ribbon ဆိုတာဘာလဲ။', '၂။ Home Tab မှာ ဘာလုပ်နိုင်သလဲ။', '၃။ Insert Tab ကို ဘာအတွက်သုံးသလဲ။', '၄။ Name Box က ဘာပြသလဲ။', '၅။ Formula Bar ရဲ့ အလုပ်ကဘာလဲ။', '၆။ Sheet Tab ကို ဘယ်နေရာမှာတွေ့သလဲ။', '၇။ Status Bar က ဘာပြသနိုင်သလဲ။', '၈။ Zoom ကို ဘယ်လိုပြောင်းသလဲ။', '၉။ Data Tab ကို ဘယ်အချိန်သုံးသလဲ။', '၁၀။ Formula Bar နဲ့ Name Box ကွာခြားချက်ရေးပါ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L03',
+            title: { en: 'Workbook & Worksheet', mm: 'Workbook နှင့် Worksheet' },
+            subtitle: { en: 'Files vs. sheets', mm: 'ဖိုင်နှင့် စာမျက်နှာများ' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. New Workbook ဖွင့်ပါ။\n2. အောက်ခြေရှိ + ကိုနှိပ်၍ Sheet အသစ်ထည့်ပါ။\n3. Sheet1 ကို double-click လုပ်ပြီး Student ဟုရိုက်ပါ။\n4. နောက် Sheet နှစ်ခုကို Teacher နှင့် Attendance ဟုအမည်ပြောင်းပါ။\n5. Sheet Tab ပေါ် right-click > Tab Color ဖြင့် အရောင်ရွေးပါ။\n6. Sheet Tab ကို right-click > Move or Copy ဖြင့် ရွှေ့/ကူးပါ။\n7. မလိုအပ်သော Sheet ကို right-click > Delete ဖြင့်ဖျက်ပါ။',
+                mm: '၁။ New Workbook ဖွင့်ပါ။\n၂။ အောက်ခြေရှိ + ကိုနှိပ်၍ Sheet အသစ်ထည့်ပါ။\n၃။ Sheet1 ကို double-click လုပ်ပြီး Student ဟုရိုက်ပါ။\n၄။ နောက် Sheet နှစ်ခုကို Teacher နှင့် Attendance ဟုအမည်ပြောင်းပါ။\n၅။ Sheet Tab ပေါ် right-click > Tab Color ဖြင့် အရောင်ရွေးပါ။\n၆။ Sheet Tab ကို right-click > Move or Copy ဖြင့် ရွှေ့/ကူးပါ။\n၇။ မလိုအပ်သော Sheet ကို right-click > Delete ဖြင့်ဖျက်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Workbook ဆိုတာဘာလဲ။', 'Worksheet ဆိုတာဘာလဲ။', 'Sheet အသစ်ထည့်ရန် ဘယ်ခလုတ်နှိပ်သလဲ။', 'Sheet အမည်ပြောင်းရန် ဘာလုပ်သလဲ။', 'Sheet ကို ဖျက်ရန် ဘယ် menu သုံးသလဲ။', 'Tab Color ကို ဘယ်လိုပြောင်းသလဲ။', 'Workbook တစ်ခုတွင် Sheet အများကြီးပါနိုင်သလား။', 'Sheet ကို Copy လုပ်နိုင်သလား။', 'Student Sheet အမည်ပေးရန် အဆင့်ရေးပါ။', 'ဖျက်မည့် Sheet ကို မဖျက်မီ ဘာစစ်သင့်သလဲ။'],
+                  mm: ['၁။ Workbook ဆိုတာဘာလဲ။', '၂။ Worksheet ဆိုတာဘာလဲ။', '၃။ Sheet အသစ်ထည့်ရန် ဘယ်ခလုတ်နှိပ်သလဲ။', '၄။ Sheet အမည်ပြောင်းရန် ဘာလုပ်သလဲ။', '၅။ Sheet ကို ဖျက်ရန် ဘယ် menu သုံးသလဲ။', '၆။ Tab Color ကို ဘယ်လိုပြောင်းသလဲ။', '၇။ Workbook တစ်ခုတွင် Sheet အများကြီးပါနိုင်သလား။', '၈။ Sheet ကို Copy လုပ်နိုင်သလား။', '၉။ Student Sheet အမည်ပေးရန် အဆင့်ရေးပါ။', '၁၀။ ဖျက်မည့် Sheet ကို မဖျက်မီ ဘာစစ်သင့်သလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L04',
+            title: { en: 'Rows, Columns & Cells', mm: 'Row, Column နှင့် Cell' },
+            subtitle: { en: 'The grid structure', mm: 'ဇယားကွက် ဖွဲ့စည်းပုံ' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1 Cell ကိုနှိပ်ပါ။\n2. အပေါ်ဘက် Column Heading C ကိုနှိပ်၍ Column C တစ်ခုလုံးရွေးပါ။\n3. ဘယ်ဘက် Row Heading 5 ကိုနှိပ်၍ Row 5 တစ်ခုလုံးရွေးပါ။\n4. A1 မှ C5 အထိ mouse ဖြင့်ဆွဲရွေးပါ။\n5. Name Box တွင် D4 ဟုရိုက်ပြီး Enter နှိပ်ပါ။\n6. Ctrl ကိုဖိထားပြီး မတူညီသော Cell နှစ်ခုရွေးကြည့်ပါ။',
+                mm: '၁။ A1 Cell ကိုနှိပ်ပါ။\n၂။ အပေါ်ဘက် Column Heading C ကိုနှိပ်၍ Column C တစ်ခုလုံးရွေးပါ။\n၃။ ဘယ်ဘက် Row Heading 5 ကိုနှိပ်၍ Row 5 တစ်ခုလုံးရွေးပါ။\n၄။ A1 မှ C5 အထိ mouse ဖြင့်ဆွဲရွေးပါ။\n၅။ Name Box တွင် D4 ဟုရိုက်ပြီး Enter နှိပ်ပါ။\n၆။ Ctrl ကိုဖိထားပြီး မတူညီသော Cell နှစ်ခုရွေးကြည့်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Row သည် ဘယ်လိုဦးတည်သလဲ။', 'Column သည် ဘယ်လိုဦးတည်သလဲ။', 'Cell ဆိုတာဘာလဲ။', 'B7 တွင် Column က ဘာလဲ။', 'B7 တွင် Row က ဘာလဲ။', 'A1:C5 တွင် Cell ဘယ်နှစ်ခုပါသလဲ။', 'Row Heading ကိုနှိပ်လျှင် ဘာရွေးသလဲ။', 'Column Heading ကိုနှိပ်လျှင် ဘာရွေးသလဲ။', 'D4 ကို Name Box မှရွေးနည်းရေးပါ။', 'Active Cell ဆိုတာဘာလဲ။'],
+                  mm: ['၁။ Row သည် ဘယ်လိုဦးတည်သလဲ။', '၂။ Column သည် ဘယ်လိုဦးတည်သလဲ။', '၃။ Cell ဆိုတာဘာလဲ။', '၄။ B7 တွင် Column က ဘာလဲ။', '၅။ B7 တွင် Row က ဘာလဲ။', '၆။ A1:C5 တွင် Cell ဘယ်နှစ်ခုပါသလဲ။', '၇။ Row Heading ကိုနှိပ်လျှင် ဘာရွေးသလဲ။', '၈။ Column Heading ကိုနှိပ်လျှင် ဘာရွေးသလဲ။', '၉။ D4 ကို Name Box မှရွေးနည်းရေးပါ။', '၁၀။ Active Cell ဆိုတာဘာလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L05',
+            title: { en: 'Data Entry & Editing', mm: 'အချက်အလက်ထည့်သွင်းခြင်း' },
+            subtitle: { en: 'Typing and modifying data', mm: 'စာရိုက်ထည့်ခြင်းနှင့် ပြင်ဆင်ခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1 တွင် No၊ B1 တွင် Student Name၊ C1 တွင် Age၊ D1 တွင် City ရိုက်ပါ။\n2. A2:D6 တွင် နမူနာအချက်အလက်ထည့်ပါ။\n3. Cell B2 ကိုရွေးပြီး F2 နှိပ်၍ အမည်ပြင်ပါ။\n4. Cell C2 ကိုရွေးပြီး Formula Bar မှ တန်ဖိုးပြင်ပါ။\n5. Ctrl+Z ဖြင့် Undo လုပ်ပါ။\n6. Ctrl+Y ဖြင့် Redo လုပ်ပါ။\n7. Ctrl+S ဖြင့် Save လုပ်ပါ။',
+                mm: '၁။ A1 တွင် No၊ B1 တွင် Student Name၊ C1 တွင် Age၊ D1 တွင် City ရိုက်ပါ။\n၂။ A2:D6 တွင် နမူနာအချက်အလက်ထည့်ပါ။\n၃။ Cell B2 ကိုရွေးပြီး F2 နှိပ်၍ အမည်ပြင်ပါ။\n၄။ Cell C2 ကိုရွေးပြီး Formula Bar မှ တန်ဖိုးပြင်ပါ။\n၅။ Ctrl+Z ဖြင့် Undo လုပ်ပါ။\n၆။ Ctrl+Y ဖြင့် Redo လုပ်ပါ။\n၇။ Ctrl+S ဖြင့် Save လုပ်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Data Entry ဆိုတာဘာလဲ။', 'Enter နှိပ်လျှင် ပုံမှန်အားဖြင့် ဘယ်ကိုရွှေ့သလဲ။', 'Tab နှိပ်လျှင် ဘယ်ကိုရွှေ့သလဲ။', 'F2 က ဘာလုပ်သလဲ။', 'Undo Shortcut ကဘာလဲ။', 'Redo Shortcut ကဘာလဲ။', 'Cell ထဲမှာ Date ထည့်နိုင်သလား။', 'Formula Bar မှာ Data ပြင်နိုင်သလား။', 'စာသားနဲ့ Number ကွာခြားချက်ရေးပါ။', 'Save Shortcut ကဘာလဲ။'],
+                  mm: ['၁။ Data Entry ဆိုတာဘာလဲ။', '၂။ Enter နှိပ်လျှင် ပုံမှန်အားဖြင့် ဘယ်ကိုရွှေ့သလဲ။', '၃။ Tab နှိပ်လျှင် ဘယ်ကိုရွှေ့သလဲ။', '၄။ F2 က ဘာလုပ်သလဲ။', '၅။ Undo Shortcut ကဘာလဲ။', '၆။ Redo Shortcut ကဘာလဲ။', '၇။ Cell ထဲမှာ Date ထည့်နိုင်သလား။', '၈။ Formula Bar မှာ Data ပြင်နိုင်သလား။', '၉။ စာသားနဲ့ Number ကွာခြားချက်ရေးပါ။', '၁၀။ Save Shortcut ကဘာလဲ။']
+                }
+              },
+              {
+                title: { en: 'Practical Workspace', mm: 'လက်တွေ့လုပ်ရန်နေရာ' },
+                en: createExcelTable(
+                  ['No', 'Student Name', 'Gender', 'Age', 'City'],
+                  [
+                    ['1', 'Aung Aung', 'Male', '20', 'Yangon'],
+                    ['2', 'Su Su', 'Female', '21', 'Mandalay'],
+                    ['3', 'Mg Mg', 'Male', '22', 'Bago'],
+                    ['4', 'Mya Mya', 'Female', '20', 'Yangon'],
+                    ['5', 'Ko Ko', 'Male', '23', 'Naypyidaw']
+                  ]
+                ),
+                mm: 'ဤသည်မှာ နမူနာကျောင်းသားစာရင်း ဇယားဖြစ်ပါသည်။',
+                steps: [], exercise: null
+              }
+            ]
+          },
+          {
+            id: 'L06',
+            title: { en: 'Cell Selection', mm: 'Cell ရွေးချယ်ခြင်း' },
+            subtitle: { en: 'Selecting cells, ranges, rows, columns', mm: 'Cell, အပိုင်းအခြား, Row, Column များ ရွေးချယ်ခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1 ကို click လုပ်ပါ။\n2. A1 မှ D5 အထိ drag လုပ်ပါ။\n3. Column B Heading ကိုနှိပ်ပါ။\n4. Row 4 Heading ကိုနှိပ်ပါ။\n5. A1 ကိုရွေးပြီး Shift ကိုဖိထားကာ D5 ကိုနှိပ်ပါ။\n6. Ctrl ကိုဖိထားပြီး A1၊ C3၊ E5 ကို တစ်ခုချင်းရွေးပါ။\n7. Name Box တွင် B2:D8 ရိုက်ပြီး Enter နှိပ်ပါ။',
+                mm: '၁။ A1 ကို click လုပ်ပါ။\n၂။ A1 မှ D5 အထိ drag လုပ်ပါ။\n၃။ Column B Heading ကိုနှိပ်ပါ။\n၄။ Row 4 Heading ကိုနှိပ်ပါ။\n၅။ A1 ကိုရွေးပြီး Shift ကိုဖိထားကာ D5 ကိုနှိပ်ပါ။\n၆။ Ctrl ကိုဖိထားပြီး A1၊ C3၊ E5 ကို တစ်ခုချင်းရွေးပါ။\n၇။ Name Box တွင် B2:D8 ရိုက်ပြီး Enter နှိပ်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Range ဆိုတာဘာလဲ။', 'A1:A5 တွင် Column ဘယ်နှစ်ခုပါသလဲ။', 'A1:D1 သည် ဘာကိုကိုယ်စားပြုသလဲ။', 'Row တစ်ခုလုံးရွေးနည်းရေးပါ။', 'Column တစ်ခုလုံးရွေးနည်းရေးပါ။', 'Name Box မှ Range ရွေးနည်းရေးပါ။', 'Ctrl ဖြင့် ဘယ်လို Selection လုပ်နိုင်သလဲ။', 'Shift ဖြင့် ဘယ်လို Selection လုပ်နိုင်သလဲ။', 'A1:C3 တွင် Cell ဘယ်နှစ်ခုပါသလဲ။', 'Selection မှားလျှင် ဘာလုပ်မလဲ။'],
+                  mm: ['၁။ Range ဆိုတာဘာလဲ။', '၂။ A1:A5 တွင် Column ဘယ်နှစ်ခုပါသလဲ။', '၃။ A1:D1 သည် ဘာကိုကိုယ်စားပြုသလဲ။', '၄။ Row တစ်ခုလုံးရွေးနည်းရေးပါ။', '၅။ Column တစ်ခုလုံးရွေးနည်းရေးပါ။', '၆။ Name Box မှ Range ရွေးနည်းရေးပါ။', '၇။ Ctrl ဖြင့် ဘယ်လို Selection လုပ်နိုင်သလဲ။', '၈။ Shift ဖြင့် ဘယ်လို Selection လုပ်နိုင်သလဲ။', '၉။ A1:C3 တွင် Cell ဘယ်နှစ်ခုပါသလဲ။', '၁၀။ Selection မှားလျှင် ဘာလုပ်မလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L07',
+            title: { en: 'Copy, Cut & Paste', mm: 'ကူးယူ၊ ဖြတ်ယူ၊ ကပ်ခြင်း' },
+            subtitle: { en: 'Moving data efficiently', mm: 'အချက်အလက်များကို ထိရောက်စွာ ရွှေ့ခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1:C5 တွင် နမူနာဇယားထည့်ပါ။\n2. A1:C5 ကိုရွေးပြီး Ctrl+C နှိပ်ပါ။\n3. E1 ကိုရွေးပြီး Ctrl+V နှိပ်ပါ။\n4. A1:C5 ကိုပြန်ရွေးပြီး Ctrl+X နှိပ်ပါ။\n5. A10 ကိုရွေးပြီး Ctrl+V နှိပ်ပါ။\n6. Paste Options ကိုပြပြီး Values/Formatting ကွာခြားချက်ရှင်းပါ။\n7. Ctrl+Z ဖြင့် စမ်းသပ်မှုကို ပြန်ဖျက်ပါ။',
+                mm: '၁။ A1:C5 တွင် နမူနာဇယားထည့်ပါ။\n၂။ A1:C5 ကိုရွေးပြီး Ctrl+C နှိပ်ပါ။\n၃။ E1 ကိုရွေးပြီး Ctrl+V နှိပ်ပါ။\n၄။ A1:C5 ကိုပြန်ရွေးပြီး Ctrl+X နှိပ်ပါ။\n၅။ A10 ကိုရွေးပြီး Ctrl+V နှိပ်ပါ။\n၆။ Paste Options ကိုပြပြီး Values/Formatting ကွာခြားချက်ရှင်းပါ။\n၇။ Ctrl+Z ဖြင့် စမ်းသပ်မှုကို ပြန်ဖျက်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Copy Shortcut ကဘာလဲ။', 'Cut Shortcut ကဘာလဲ။', 'Paste Shortcut ကဘာလဲ။', 'Copy လုပ်လျှင် မူရင်း Data ပျောက်သလား။', 'Cut လုပ်လျှင် ဘာဖြစ်သလဲ။', 'Paste Special Values က ဘာအတွက်လဲ။', 'Destination ဆိုတာဘာလဲ။', 'Clipboard ဆိုတာဘာလဲ။', 'Copy ပြီး Paste မလုပ်မီ ဘာတွေ့ရသလဲ။', 'Undo Shortcut ကဘာလဲ။'],
+                  mm: ['၁။ Copy Shortcut ကဘာလဲ။', '၂။ Cut Shortcut ကဘာလဲ။', '၃။ Paste Shortcut ကဘာလဲ။', '၄။ Copy လုပ်လျှင် မူရင်း Data ပျောက်သလား။', '၅။ Cut လုပ်လျှင် ဘာဖြစ်သလဲ။', '၆။ Paste Special Values က ဘာအတွက်လဲ။', '၇။ Destination ဆိုတာဘာလဲ။', '၈။ Clipboard ဆိုတာဘာလဲ။', '၉။ Copy ပြီး Paste မလုပ်မီ ဘာတွေ့ရသလဲ။', '၁၀။ Undo Shortcut ကဘာလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L08',
+            title: { en: 'Insert & Delete', mm: 'ထည့်ခြင်းနှင့် ဖျက်ခြင်း' },
+            subtitle: { en: 'Rows, columns, cells', mm: 'Row, Column, Cell များ' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Row 3 ကိုရွေးပါ။\n2. Home > Insert > Insert Sheet Rows ကိုနှိပ်ပါ။\n3. Column B ကိုရွေးပြီး Home > Insert > Insert Sheet Columns ကိုနှိပ်ပါ။\n4. မလိုအပ်သော Row ကို right-click > Delete လုပ်ပါ။\n5. Cell တစ်ခုတွင်စာရိုက်ပြီး Home > Clear > Clear Contents လုပ်ပါ။\n6. Cell တစ်ခုကို right-click > Delete ဖြင့်စမ်းပြီး Shift Cells Up ကိုလေ့လာပါ။\n7. မူရင်းဇယားကို Ctrl+Z ဖြင့်ပြန်ထားပါ။',
+                mm: '၁။ Row 3 ကိုရွေးပါ။\n၂။ Home > Insert > Insert Sheet Rows ကိုနှိပ်ပါ။\n၃။ Column B ကိုရွေးပြီး Home > Insert > Insert Sheet Columns ကိုနှိပ်ပါ။\n၄။ မလိုအပ်သော Row ကို right-click > Delete လုပ်ပါ။\n၅။ Cell တစ်ခုတွင်စာရိုက်ပြီး Home > Clear > Clear Contents လုပ်ပါ။\n၆။ Cell တစ်ခုကို right-click > Delete ဖြင့်စမ်းပြီး Shift Cells Up ကိုလေ့လာပါ။\n၇။ မူရင်းဇယားကို Ctrl+Z ဖြင့်ပြန်ထားပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Row ထည့်ရန် ဘယ် menu သုံးသလဲ။', 'Column ထည့်ရန် ဘယ် menu သုံးသလဲ။', 'Delete နဲ့ Clear Contents ကွာခြားချက်ရေးပါ။', 'Row ကိုဖျက်ရန် ဘယ်နေရာ right-click လုပ်သလဲ။', 'Sheet အသစ်ထည့်ရန် ဘယ်ခလုတ်သုံးသလဲ။', 'Cell Delete လုပ်ရာတွင် Shift Cells Up ဆိုတာဘာလဲ။', 'Data မပျောက်စေရန် ဘာ Shortcut အသုံးပြုမလဲ။', 'Column တစ်ခုလုံးဖျက်နိုင်သလား။', 'Insert လုပ်လျှင် အောက်က Data ဘယ်လိုဖြစ်သလဲ။', 'မသေချာလျှင် ဘာလုပ်သင့်သလဲ။'],
+                  mm: ['၁။ Row ထည့်ရန် ဘယ် menu သုံးသလဲ။', '၂။ Column ထည့်ရန် ဘယ် menu သုံးသလဲ။', '၃။ Delete နဲ့ Clear Contents ကွာခြားချက်ရေးပါ။', '၄။ Row ကိုဖျက်ရန် ဘယ်နေရာ right-click လုပ်သလဲ။', '၅။ Sheet အသစ်ထည့်ရန် ဘယ်ခလုတ်သုံးသလဲ။', '၆။ Cell Delete လုပ်ရာတွင် Shift Cells Up ဆိုတာဘာလဲ။', '၇။ Data မပျောက်စေရန် ဘာ Shortcut အသုံးပြုမလဲ။', '၈။ Column တစ်ခုလုံးဖျက်နိုင်သလား။', '၉။ Insert လုပ်လျှင် အောက်က Data ဘယ်လိုဖြစ်သလဲ။', '၁၀။ မသေချာလျှင် ဘာလုပ်သင့်သလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L09',
+            title: { en: 'Row Height & Column Width', mm: 'Row အမြင့်နှင့် Column အကျယ်' },
+            subtitle: { en: 'Adjusting cell size', mm: 'Cell အရွယ်အစား ချိန်ညှိခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Column B ၏ ညာဘက်အစွန်းကို drag လုပ်၍ အကျယ်ပြောင်းပါ။\n2. Column B ကိုရွေးပြီး Home > Format > AutoFit Column Width လုပ်ပါ။\n3. Row 1 ကိုရွေးပြီး Home > Format > AutoFit Row Height လုပ်ပါ။\n4. ရှည်သောစာသားထည့်ပြီး Home > Wrap Text ကိုနှိပ်ပါ။\n5. ခေါင်းစဉ်အတွက် A1:D1 ရွေးပြီး Merge & Center ကိုပြပါ။\n6. Merge မလုပ်မီ အခြား Cell များတွင် Data ရှိ/မရှိစစ်ပါ။',
+                mm: '၁။ Column B ၏ ညာဘက်အစွန်းကို drag လုပ်၍ အကျယ်ပြောင်းပါ။\n၂။ Column B ကိုရွေးပြီး Home > Format > AutoFit Column Width လုပ်ပါ။\n၃။ Row 1 ကိုရွေးပြီး Home > Format > AutoFit Row Height လုပ်ပါ။\n၄။ ရှည်သောစာသားထည့်ပြီး Home > Wrap Text ကိုနှိပ်ပါ။\n၅။ ခေါင်းစဉ်အတွက် A1:D1 ရွေးပြီး Merge & Center ကိုပြပါ။\n၆။ Merge မလုပ်မီ အခြား Cell များတွင် Data ရှိ/မရှိစစ်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Column Width ဆိုတာဘာလဲ။', 'Row Height ဆိုတာဘာလဲ။', 'AutoFit က ဘာလုပ်သလဲ။', 'Wrap Text ကို ဘာအတွက်သုံးသလဲ။', 'Merge & Center က ဘာလုပ်သလဲ။', 'Column အကျယ်ကို mouse ဖြင့်ဘယ်လိုပြောင်းသလဲ။', 'AutoFit Column Width လုပ်နည်းရေးပါ။', 'Cell ထဲစာရှည်လျှင် ဘာသုံးသင့်သလဲ။', 'Merge မလုပ်မီ ဘာစစ်သင့်သလဲ။', 'စာသားမမြင်ရလျှင် ဘယ်လိုပြင်မလဲ။'],
+                  mm: ['၁။ Column Width ဆိုတာဘာလဲ။', '၂။ Row Height ဆိုတာဘာလဲ။', '၃။ AutoFit က ဘာလုပ်သလဲ။', '၄။ Wrap Text ကို ဘာအတွက်သုံးသလဲ။', '၅။ Merge & Center က ဘာလုပ်သလဲ။', '၆။ Column အကျယ်ကို mouse ဖြင့်ဘယ်လိုပြောင်းသလဲ။', '၇။ AutoFit Column Width လုပ်နည်းရေးပါ။', '၈။ Cell ထဲစာရှည်လျှင် ဘာသုံးသင့်သလဲ။', '၉။ Merge မလုပ်မီ ဘာစစ်သင့်သလဲ။', '၁၀။ စာသားမမြင်ရလျှင် ဘယ်လိုပြင်မလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L10',
+            title: { en: 'Basic Formatting', mm: 'အခြေခံ ဖော်မတ်ချခြင်း' },
+            subtitle: { en: 'Fonts, colors, borders, alignment', mm: 'Font, အရောင်, ဘောင်, ချိန်ညှိမှု' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1:D6 တွင် Student table ထည့်ပါ။\n2. Heading Row ကိုရွေးပါ။\n3. Home Tab မှ Bold နှိပ်ပါ။\n4. Font Size 12 ရွေးပါ။\n5. Fill Color ဖြင့် Background အရောင်ပေးပါ။\n6. Font Color ဖြင့် စာလုံးအရောင်ပြောင်းပါ။\n7. Center Alignment နှင့် Middle Align သုံးပါ။\n8. Borders > All Borders ရွေးပါ။\n9. စာသားတစ်ခုကို Italic/Underline စမ်းပါ။',
+                mm: '၁။ A1:D6 တွင် Student table ထည့်ပါ။\n၂။ Heading Row ကိုရွေးပါ။\n၃။ Home Tab မှ Bold နှိပ်ပါ။\n၄။ Font Size 12 ရွေးပါ။\n၅။ Fill Color ဖြင့် Background အရောင်ပေးပါ။\n၆။ Font Color ဖြင့် စာလုံးအရောင်ပြောင်းပါ။\n၇။ Center Alignment နှင့် Middle Align သုံးပါ။\n၈။ Borders > All Borders ရွေးပါ။\n၉။ စာသားတစ်ခုကို Italic/Underline စမ်းပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Formatting ဆိုတာဘာလဲ။', 'Bold Shortcut ကဘာလဲ။', 'Italic Shortcut ကဘာလဲ။', 'Underline Shortcut ကဘာလဲ။', 'Fill Color က ဘာပြောင်းသလဲ။', 'Font Color က ဘာပြောင်းသလဲ။', 'Borders က ဘာအတွက်လဲ။', 'Center Alignment က ဘာလုပ်သလဲ။', 'Formatting လုပ်လျှင် မူရင်းတန်ဖိုးပြောင်းသလား။', 'Table Heading ကို ဘာကြောင့်ထင်ရှားစေသင့်သလဲ။'],
+                  mm: ['၁။ Formatting ဆိုတာဘာလဲ။', '၂။ Bold Shortcut ကဘာလဲ။', '၃။ Italic Shortcut ကဘာလဲ။', '၄။ Underline Shortcut ကဘာလဲ။', '၅။ Fill Color က ဘာပြောင်းသလဲ။', '၆။ Font Color က ဘာပြောင်းသလဲ။', '၇။ Borders က ဘာအတွက်လဲ။', '၈။ Center Alignment က ဘာလုပ်သလဲ။', '၉။ Formatting လုပ်လျှင် မူရင်းတန်ဖိုးပြောင်းသလား။', '၁၀။ Table Heading ကို ဘာကြောင့်ထင်ရှားစေသင့်သလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L11',
+            title: { en: 'Number Formatting', mm: 'ကိန်းဂဏန်း ဖော်မတ်ချခြင်း' },
+            subtitle: { en: 'Currency, percentage, decimals', mm: 'ငွေကြေး၊ ရာခိုင်နှုန်း၊ ဒသမ' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1:B6 တွင် Item နှင့် Price ထည့်ပါ။\n2. Price Column ကိုရွေးပြီး Home > Number မှ Currency ရွေးပါ။\n3. နောက် Range တစ်ခုကို Percentage ပေးပါ။\n4. Date တန်ဖိုးထည့်ပြီး Short Date ရွေးပါ။\n5. Increase/Decrease Decimal ကိုစမ်းပါ။\n6. Comma Style ဖြင့် Thousands Separator ထည့်ပါ။\n7. Ctrl+1 ဖြင့် Format Cells Dialog ဖွင့်ကြည့်ပါ။',
+                mm: '၁။ A1:B6 တွင် Item နှင့် Price ထည့်ပါ။\n၂။ Price Column ကိုရွေးပြီး Home > Number မှ Currency ရွေးပါ။\n၃။ နောက် Range တစ်ခုကို Percentage ပေးပါ။\n၄။ Date တန်ဖိုးထည့်ပြီး Short Date ရွေးပါ။\n၅။ Increase/Decrease Decimal ကိုစမ်းပါ။\n၆။ Comma Style ဖြင့် Thousands Separator ထည့်ပါ။\n၇။ Ctrl+1 ဖြင့် Format Cells Dialog ဖွင့်ကြည့်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Currency Format က ဘာအတွက်လဲ။', 'Percentage Format က ဘာလုပ်သလဲ။', 'Date Format ဥပမာတစ်ခုရေးပါ။', 'Decimal Places ဆိုတာဘာလဲ။', 'Comma Style က ဘာအတွက်လဲ။', 'Format Cells Shortcut ကဘာလဲ။', 'Number Format ပြောင်းလျှင် တန်ဖိုးအမြဲပြောင်းသလား။', '1000 ကို comma style ဖြင့် ဘယ်လိုမြင်ရမလဲ။', '0.25 ကို Percentage ပြောင်းလျှင် ဘယ်လောက်လဲ။', 'ရက်စွဲကို Text အဖြစ်မထည့်သင့်သည့်အကြောင်းရေးပါ။'],
+                  mm: ['၁။ Currency Format က ဘာအတွက်လဲ။', '၂။ Percentage Format က ဘာလုပ်သလဲ။', '၃။ Date Format ဥပမာတစ်ခုရေးပါ။', '၄။ Decimal Places ဆိုတာဘာလဲ။', '၅။ Comma Style က ဘာအတွက်လဲ။', '၆။ Format Cells Shortcut ကဘာလဲ။', '၇။ Number Format ပြောင်းလျှင် တန်ဖိုးအမြဲပြောင်းသလား။', '၈။ 1000 ကို comma style ဖြင့် ဘယ်လိုမြင်ရမလဲ။', '၉။ 0.25 ကို Percentage ပြောင်းလျှင် ဘယ်လောက်လဲ။', '၁၀။ ရက်စွဲကို Text အဖြစ်မထည့်သင့်သည့်အကြောင်းရေးပါ။']
+                }
+              },
+              {
+                title: { en: 'Practical Workspace', mm: 'လက်တွေ့လုပ်ရန်နေရာ' },
+                en: createExcelTable(
+                  ['Product', 'Price', 'Discount %', 'Date'],
+                  [
+                    ['Notebook', '1500', '0.05', '2026-12-01'],
+                    ['Pen', '500', '0.1', '2026-12-02'],
+                    ['Bag', '25000', '0.15', '2026-12-03'],
+                    ['Ruler', '800', '0', '2026-12-04']
+                  ]
+                ),
+                mm: 'ဤသည်မှာ ကုန်ပစ္စည်းစာရင်းနှင့် ဈေးနှုန်းများ ဖြစ်ပါသည်။',
+                steps: [], exercise: null
+              }
+            ]
+          },
+          {
+            id: 'L12',
+            title: { en: 'Basic Formulas', mm: 'အခြေခံ ဖော်မြူလာများ' },
+            subtitle: { en: 'Starting with the equals sign', mm: 'ညီမျှခြင်း သင်္ကေတဖြင့် စတင်ခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1 တွင် 100၊ B1 တွင် 50 ထည့်ပါ။\n2. C1 တွင် =A1+B1 ရိုက်ပါ။\n3. C2 တွင် =A1-B1၊ C3 တွင် =A1*B1၊ C4 တွင် =A1/B1 ရိုက်ပါ။\n4. A1 တန်ဖိုးကို 200 သို့ပြောင်းပြီး Result များကိုကြည့်ပါ။\n5. =(10+5)*2 နှင့် =10+5*2 ကို နှိုင်းယှဉ်ပါ။\n6. Formula ကို Formula Bar တွင်ကြည့်ပါ။',
+                mm: '၁။ A1 တွင် 100၊ B1 တွင် 50 ထည့်ပါ။\n၂။ C1 တွင် =A1+B1 ရိုက်ပါ။\n၃။ C2 တွင် =A1-B1၊ C3 တွင် =A1*B1၊ C4 တွင် =A1/B1 ရိုက်ပါ။\n၄။ A1 တန်ဖိုးကို 200 သို့ပြောင်းပြီး Result များကိုကြည့်ပါ။\n၅။ =(10+5)*2 နှင့် =10+5*2 ကို နှိုင်းယှဉ်ပါ။\n၆။ Formula ကို Formula Bar တွင်ကြည့်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Formula သည် ဘာနဲ့စသလဲ။', 'Addition Operator ကဘာလဲ။', 'Subtraction Operator ကဘာလဲ။', 'Multiplication Operator ကဘာလဲ။', 'Division Operator ကဘာလဲ။', '=A1+B1 ဆိုတာဘာလဲ။', 'Cell Reference သုံးခြင်း၏ အားသာချက်ကဘာလဲ။', '=(10+5)*2 ရလဒ်ကဘာလဲ။', '=10+5*2 ရလဒ်ကဘာလဲ။', 'Formula ရလဒ်ကို ဘယ်နေရာမှာမြင်ရသလဲ။'],
+                  mm: ['၁။ Formula သည် ဘာနဲ့စသလဲ။', '၂။ Addition Operator ကဘာလဲ။', '၃။ Subtraction Operator ကဘာလဲ။', '၄။ Multiplication Operator ကဘာလဲ။', '၅။ Division Operator ကဘာလဲ။', '၆။ =A1+B1 ဆိုတာဘာလဲ။', '၇။ Cell Reference သုံးခြင်း၏ အားသာချက်ကဘာလဲ။', '၈။ =(10+5)*2 ရလဒ်ကဘာလဲ။', '၉။ =10+5*2 ရလဒ်ကဘာလဲ။', '၁၀။ Formula ရလဒ်ကို ဘယ်နေရာမှာမြင်ရသလဲ။']
+                }
+              },
+              {
+                title: { en: 'Practical Workspace', mm: 'လက်တွေ့လုပ်ရန်နေရာ' },
+                en: createExcelTable(
+                  ['Product', 'Amount', 'Formula Result'],
+                  [
+                    ['Apple', '1000', ''],
+                    ['Orange', '1500', ''],
+                    ['Mango', '2000', ''],
+                    ['Banana', '500', ''],
+                    ['Total', '', '=SUM(B13:B16)']
+                  ]
+                ),
+                mm: 'ဤဇယားတွင် ကုန်ပစ္စည်းများ၏ စုစုပေါင်းကို တွက်ချက်ရန် ဖော်မြူလာ ထည့်ပါ။',
+                steps: [], exercise: null
+              }
+            ]
+          },
+          {
+            id: 'L13',
+            title: { en: 'SUM Function', mm: 'SUM ဖန်ရှင်' },
+            subtitle: { en: 'Adding numbers quickly', mm: 'ဂဏန်းများကို လျင်မြန်စွာ ပေါင်းခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1:B6 တွင် Product နှင့် Amount ထည့်ပါ။\n2. B7 ကိုရွေးပါ။\n3. =SUM(B2:B6) ရိုက်ပြီး Enter နှိပ်ပါ။\n4. B7 ကိုရွေးပြီး Home > AutoSum ကိုနှိပ်၍ စမ်းပါ။\n5. Range ကို B2:B6 မှန်/မမှန်စစ်ပါ။\n6. B3 တန်ဖိုးပြောင်းပြီး Total အလိုအလျောက်ပြောင်းကြောင်းပြပါ။',
+                mm: '၁။ A1:B6 တွင် Product နှင့် Amount ထည့်ပါ။\n၂။ B7 ကိုရွေးပါ။\n၃။ =SUM(B2:B6) ရိုက်ပြီး Enter နှိပ်ပါ။\n၄။ B7 ကိုရွေးပြီး Home > AutoSum ကိုနှိပ်၍ စမ်းပါ။\n၅။ Range ကို B2:B6 မှန်/မမှန်စစ်ပါ။\n၆။ B3 တန်ဖိုးပြောင်းပြီး Total အလိုအလျောက်ပြောင်းကြောင်းပြပါ။',
+                steps: [],
+                exercise: {
+                  en: ['SUM ရဲ့ အလုပ်ကဘာလဲ။', 'SUM Formula တစ်ခုရေးပါ။', 'B2:B6 ဆိုတာဘာလဲ။', 'Colon : ရဲ့ အဓိပ္ပာယ်ကဘာလဲ။', 'AutoSum ဘယ် Tab မှာရှိသလဲ။', '=SUM(10,20,30) ရလဒ်ကဘာလဲ။', '=SUM(A1:A3) သည် ဘာပေါင်းသလဲ။', 'Text ပါသော Cell ကို SUM က ဘယ်လိုကိုင်တွယ်သလဲ။', 'Total အလိုအလျောက်ပြောင်းရန် ဘာသုံးသင့်သလဲ။', 'Range မှားရွေးလျှင် ဘာလုပ်ရမလဲ။'],
+                  mm: ['၁။ SUM ရဲ့ အလုပ်ကဘာလဲ။', '၂။ SUM Formula တစ်ခုရေးပါ။', '၃။ B2:B6 ဆိုတာဘာလဲ။', '၄။ Colon : ရဲ့ အဓိပ္ပာယ်ကဘာလဲ။', '၅။ AutoSum ဘယ် Tab မှာရှိသလဲ။', '၆။ =SUM(10,20,30) ရလဒ်ကဘာလဲ။', '၇။ =SUM(A1:A3) သည် ဘာပေါင်းသလဲ။', '၈။ Text ပါသော Cell ကို SUM က ဘယ်လိုကိုင်တွယ်သလဲ။', '၉။ Total အလိုအလျောက်ပြောင်းရန် ဘာသုံးသင့်သလဲ။', '၁၀။ Range မှားရွေးလျှင် ဘာလုပ်ရမလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L14',
+            title: { en: 'AVERAGE, MIN, MAX', mm: 'ပျမ်းမျှ၊ အနည်းဆုံး၊ အများဆုံး' },
+            subtitle: { en: 'Statistical functions', mm: 'စာရင်းအင်း ဖန်ရှင်များ' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1:B6 တွင် Student နှင့် Marks ထည့်ပါ။\n2. B7 တွင် =AVERAGE(B2:B6) ရိုက်ပါ။\n3. B8 တွင် =MIN(B2:B6) ရိုက်ပါ။\n4. B9 တွင် =MAX(B2:B6) ရိုက်ပါ။\n5. Marks တန်ဖိုးတစ်ခုကိုပြောင်းပြီး ရလဒ်များကြည့်ပါ။\n6. Function တစ်ခုချင်းစီ၏ ရည်ရွယ်ချက်ရှင်းပါ။',
+                mm: '၁။ A1:B6 တွင် Student နှင့် Marks ထည့်ပါ။\n၂။ B7 တွင် =AVERAGE(B2:B6) ရိုက်ပါ။\n၃။ B8 တွင် =MIN(B2:B6) ရိုက်ပါ။\n၄။ B9 တွင် =MAX(B2:B6) ရိုက်ပါ။\n၅။ Marks တန်ဖိုးတစ်ခုကိုပြောင်းပြီး ရလဒ်များကြည့်ပါ။\n၆။ Function တစ်ခုချင်းစီ၏ ရည်ရွယ်ချက်ရှင်းပါ။',
+                steps: [],
+                exercise: {
+                  en: ['AVERAGE ရဲ့ အလုပ်ကဘာလဲ။', 'MIN ရဲ့ အလုပ်ကဘာလဲ။', 'MAX ရဲ့ အလုပ်ကဘာလဲ။', '80, 70, 90 တို့၏ Average ကဘာလဲ။', '80, 70, 90 တို့၏ MIN ကဘာလဲ။', '80, 70, 90 တို့၏ MAX ကဘာလဲ။', 'Formula =AVERAGE(C2:C8) ကိုရှင်းပြပါ။', 'တန်ဖိုးအသစ်ထည့်လျှင် Range ကို စစ်သင့်သလား။', 'MIN ကို ဘယ်လုပ်ငန်းမှာသုံးနိုင်သလဲ။', 'MAX ကို ဘယ်လုပ်ငန်းမှာသုံးနိုင်သလဲ။'],
+                  mm: ['၁။ AVERAGE ရဲ့ အလုပ်ကဘာလဲ။', '၂။ MIN ရဲ့ အလုပ်ကဘာလဲ။', '၃။ MAX ရဲ့ အလုပ်ကဘာလဲ။', '၄။ 80, 70, 90 တို့၏ Average ကဘာလဲ။', '၅။ 80, 70, 90 တို့၏ MIN ကဘာလဲ။', '၆။ 80, 70, 90 တို့၏ MAX ကဘာလဲ။', '၇။ Formula =AVERAGE(C2:C8) ကိုရှင်းပြပါ။', '၈။ တန်ဖိုးအသစ်ထည့်လျှင် Range ကို စစ်သင့်သလား။', '၉။ MIN ကို ဘယ်လုပ်ငန်းမှာသုံးနိုင်သလဲ။', '၁၀။ MAX ကို ဘယ်လုပ်ငန်းမှာသုံးနိုင်သလဲ။']
+                }
+              },
+              {
+                title: { en: 'Practical Workspace', mm: 'လက်တွေ့လုပ်ရန်နေရာ' },
+                en: createExcelTable(
+                  ['Student', 'Marks'],
+                  [
+                    ['Aung Aung', '80'],
+                    ['Mg Mg', '70'],
+                    ['Su Su', '90'],
+                    ['Mya Mya', '60'],
+                    ['Ko Ko', '100'],
+                    ['Average', '=AVERAGE(B13:B17)'],
+                    ['Minimum', '=MIN(B13:B17)'],
+                    ['Maximum', '=MAX(B13:B17)']
+                  ]
+                ),
+                mm: 'ဤဇယားတွင် ပျမ်းမျှ၊ အနည်းဆုံးနှင့် အများဆုံး အမှတ်များကို တွက်ချက်ပါ။',
+                steps: [], exercise: null
+              }
+            ]
+          },
+          {
+            id: 'L15',
+            title: { en: 'COUNT Functions', mm: 'COUNT ဖန်ရှင်များ' },
+            subtitle: { en: 'Counting cells', mm: 'Cell များ ရေတွက်ခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1:A8 တွင် Number၊ Text နှင့် Blank များ ရောထည့်ပါ။\n2. =COUNT(A1:A8) ရိုက်ပါ။\n3. =COUNTA(A1:A8) ရိုက်ပါ။\n4. =COUNTBLANK(A1:A8) ရိုက်ပါ။\n5. ရလဒ်များကို နှိုင်းယှဉ်ပါ။\n6. Cell တစ်ခုတွင် Number ထည့်ပြီး Result ပြောင်းလဲမှုကြည့်ပါ။',
+                mm: '၁။ A1:A8 တွင် Number၊ Text နှင့် Blank များ ရောထည့်ပါ။\n၂။ =COUNT(A1:A8) ရိုက်ပါ။\n၃။ =COUNTA(A1:A8) ရိုက်ပါ။\n၄။ =COUNTBLANK(A1:A8) ရိုက်ပါ။\n၅။ ရလဒ်များကို နှိုင်းယှဉ်ပါ။\n၆။ Cell တစ်ခုတွင် Number ထည့်ပြီး Result ပြောင်းလဲမှုကြည့်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['COUNT က ဘာကိုရေတွက်သလဲ။', 'COUNTA က ဘာကိုရေတွက်သလဲ။', 'COUNTBLANK က ဘာကိုရေတွက်သလဲ။', 'Text Cell ကို COUNT က ရေတွက်သလား။', 'Blank Cell ကို COUNTA က ရေတွက်သလား။', '=COUNT(10,20,"A") ရလဒ်ကဘာလဲ။', '=COUNTA(10,20,"A") ရလဒ်ကဘာလဲ။', 'လွတ်နေသော Cell အရေအတွက်ရှာရန် ဘာသုံးမလဲ။', 'ဝန်ထမ်းအမည်ဖြည့်ထားသူရေတွက်ရန် ဘာသုံးမလဲ။', 'Function ရွေးရာတွင် ဘာစဉ်းစားရမလဲ။'],
+                  mm: ['၁။ COUNT က ဘာကိုရေတွက်သလဲ။', '၂။ COUNTA က ဘာကိုရေတွက်သလဲ။', '၃။ COUNTBLANK က ဘာကိုရေတွက်သလဲ။', '၄။ Text Cell ကို COUNT က ရေတွက်သလား။', '၅။ Blank Cell ကို COUNTA က ရေတွက်သလား။', '၆။ =COUNT(10,20,"A") ရလဒ်ကဘာလဲ။', '၇။ =COUNTA(10,20,"A") ရလဒ်ကဘာလဲ။', '၈။ လွတ်နေသော Cell အရေအတွက်ရှာရန် ဘာသုံးမလဲ။', '၉။ ဝန်ထမ်းအမည်ဖြည့်ထားသူရေတွက်ရန် ဘာသုံးမလဲ။', '၁၀။ Function ရွေးရာတွင် ဘာစဉ်းစားရမလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L16',
+            title: { en: 'AutoFill & Flash Fill', mm: 'AutoFill နှင့် Flash Fill' },
+            subtitle: { en: 'Smart data entry', mm: 'စမတ်ကျသော အချက်အလက်ထည့်သွင်းခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. A1 တွင် 1၊ A2 တွင် 2 ထည့်ပါ။\n2. A1:A2 ကိုရွေးပြီး Fill Handle ကို A10 အထိဆွဲပါ။\n3. B1 တွင် Monday ရိုက်ပြီး B7 အထိဆွဲပါ။\n4. C1 တွင် 01-Jan-2026 ရိုက်ပြီး C7 အထိဆွဲပါ။\n5. D2 တွင် Formula ရေးပြီး Fill Handle ဖြင့်အောက်သို့ကူးပါ။\n6. Full Name မှ First Name ထုတ်ယူရန် Flash Fill ကို Ctrl+E ဖြင့်စမ်းပါ။',
+                mm: '၁။ A1 တွင် 1၊ A2 တွင် 2 ထည့်ပါ။\n၂။ A1:A2 ကိုရွေးပြီး Fill Handle ကို A10 အထိဆွဲပါ။\n၃။ B1 တွင် Monday ရိုက်ပြီး B7 အထိဆွဲပါ။\n၄။ C1 တွင် 01-Jan-2026 ရိုက်ပြီး C7 အထိဆွဲပါ။\n၅။ D2 တွင် Formula ရေးပြီး Fill Handle ဖြင့်အောက်သို့ကူးပါ။\n၆။ Full Name မှ First Name ထုတ်ယူရန် Flash Fill ကို Ctrl+E ဖြင့်စမ်းပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Fill Handle ဆိုတာဘာလဲ။', 'AutoFill ကို ဘာအတွက်သုံးသလဲ။', 'Flash Fill Shortcut ကဘာလဲ။', 'A1=1၊ A2=2 ကိုဆွဲလျှင် ဘာဖြစ်သလဲ။', 'Formula ကိုအောက်သို့ကူးရာတွင် ဘာသတိထားရမလဲ။', 'Monday ကိုဆွဲလျှင် ဘာဖြစ်နိုင်သလဲ။', 'Flash Fill က ဘာကိုအခြေခံသလဲ။', 'Fill Handle ဘယ်နေရာမှာရှိသလဲ။', 'Series မမှန်လျှင် ဘယ်လိုပြင်မလဲ။', 'AutoFill ကို ရက်စွဲအတွက်သုံးနိုင်သလား။'],
+                  mm: ['၁။ Fill Handle ဆိုတာဘာလဲ။', '၂။ AutoFill ကို ဘာအတွက်သုံးသလဲ။', '၃။ Flash Fill Shortcut ကဘာလဲ။', '၄။ A1=1၊ A2=2 ကိုဆွဲလျှင် ဘာဖြစ်သလဲ။', '၅။ Formula ကိုအောက်သို့ကူးရာတွင် ဘာသတိထားရမလဲ။', '၆။ Monday ကိုဆွဲလျှင် ဘာဖြစ်နိုင်သလဲ။', '၇။ Flash Fill က ဘာကိုအခြေခံသလဲ။', '၈။ Fill Handle ဘယ်နေရာမှာရှိသလဲ။', '၉။ Series မမှန်လျှင် ဘယ်လိုပြင်မလဲ။', '၁၀။ AutoFill ကို ရက်စွဲအတွက်သုံးနိုင်သလား။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L17',
+            title: { en: 'Sort & Filter', mm: 'စီခြင်းနှင့် စစ်ထုတ်ခြင်း' },
+            subtitle: { en: 'Organizing data', mm: 'အချက်အလက်များ စီစဉ်ခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Header ပါသော Student Table ကိုရွေးပါ။\n2. Data Tab > Sort A to Z ဖြင့် Student Name စီပါ။\n3. Data Tab > Sort ကိုဖွင့်ပြီး Age ကို Smallest to Largest စီပါ။\n4. Header Row ကိုရွေးထားပြီး Data > Filter နှိပ်ပါ။\n5. City Dropdown မှ Yangon ကိုသာရွေးပါ။\n6. Filter ကို Clear လုပ်ပြီး Select All ပြန်ရွေးပါ။\n7. Data Range အတွင်း Blank Row မထားရန်ရှင်းပြပါ။',
+                mm: '၁။ Header ပါသော Student Table ကိုရွေးပါ။\n၂။ Data Tab > Sort A to Z ဖြင့် Student Name စီပါ။\n၃။ Data Tab > Sort ကိုဖွင့်ပြီး Age ကို Smallest to Largest စီပါ။\n၄။ Header Row ကိုရွေးထားပြီး Data > Filter နှိပ်ပါ။\n၅။ City Dropdown မှ Yangon ကိုသာရွေးပါ။\n၆။ Filter ကို Clear လုပ်ပြီး Select All ပြန်ရွေးပါ။\n၇။ Data Range အတွင်း Blank Row မထားရန်ရှင်းပြပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Sort ဆိုတာဘာလဲ။', 'Filter ဆိုတာဘာလဲ။', 'A to Z က ဘာကိုဆိုလိုသလဲ။', 'Smallest to Largest ကို ဘယ် Data မှာသုံးသလဲ။', 'Filter ဖွင့်ရန် ဘယ် Tab သုံးသလဲ။', 'Filter ဖြင့် Yangon သာပြရန် ဘာလုပ်မလဲ။', 'Sort မလုပ်မီ Header ရှိသင့်သလား။', 'Table အလယ်တွင် Blank Row ရှိလျှင် ဘာပြဿနာဖြစ်နိုင်သလဲ။', 'Filter သည် မရွေးထားသော Data ကို ဖျက်သလား။', 'Sort ပြီးနောက် မူလအစီအစဉ်ပြန်လိုလျှင် ဘာလုပ်နိုင်သလဲ။'],
+                  mm: ['၁။ Sort ဆိုတာဘာလဲ။', '၂။ Filter ဆိုတာဘာလဲ။', '၃။ A to Z က ဘာကိုဆိုလိုသလဲ။', '၄။ Smallest to Largest ကို ဘယ် Data မှာသုံးသလဲ။', '၅။ Filter ဖွင့်ရန် ဘယ် Tab သုံးသလဲ။', '၆။ Filter ဖြင့် Yangon သာပြရန် ဘာလုပ်မလဲ။', '၇။ Sort မလုပ်မီ Header ရှိသင့်သလား။', '၈။ Table အလယ်တွင် Blank Row ရှိလျှင် ဘာပြဿနာဖြစ်နိုင်သလဲ။', '၉။ Filter သည် မရွေးထားသော Data ကို ဖျက်သလား။', '၁၀။ Sort ပြီးနောက် မူလအစီအစဉ်ပြန်လိုလျှင် ဘာလုပ်နိုင်သလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L18',
+            title: { en: 'Excel Tables', mm: 'Excel ဇယားများ' },
+            subtitle: { en: 'Structured references', mm: 'ဖွဲ့စည်းထားသော ရည်ညွှန်းချက်များ' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Header နှင့် Data ပါသော Range ကိုရွေးပါ။\n2. Ctrl+T နှိပ်ပါ။\n3. My table has headers ကိုအမှန်ခြစ်ပါ။\n4. OK နှိပ်ပါ။\n5. Table Design Tab မှ Table Style ပြောင်းပါ။\n6. Total Row ကိုဖွင့်ပြီး SUM ရွေးပါ။\n7. Table အောက်ဆုံးတွင် Record အသစ်ထည့်ပါ။',
+                mm: '၁။ Header နှင့် Data ပါသော Range ကိုရွေးပါ။\n၂။ Ctrl+T နှိပ်ပါ။\n၃။ My table has headers ကိုအမှန်ခြစ်ပါ။\n၄။ OK နှိပ်ပါ။\n၅။ Table Design Tab မှ Table Style ပြောင်းပါ။\n၆။ Total Row ကိုဖွင့်ပြီး SUM ရွေးပါ။\n၇။ Table အောက်ဆုံးတွင် Record အသစ်ထည့်ပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Excel Table Shortcut ကဘာလဲ။', 'Table မပြုလုပ်မီ Header လိုသလား။', 'My table has headers ကို ဘာကြောင့်ရွေးသလဲ။', 'Table Design Tab ဘယ်အချိန်ပေါ်သလဲ။', 'Table Style က ဘာပြောင်းသလဲ။', 'Total Row ကို ဘယ်မှာဖွင့်သလဲ။', 'Table ထဲ Row အသစ်ထည့်လျှင် ဘာဖြစ်သလဲ။', 'Table နှင့် ပုံမှန် Range ကွာခြားချက်တစ်ခုရေးပါ။', 'Table မှ Filter လုပ်နိုင်သလား။', 'Table Name ပြောင်းနိုင်သလား။'],
+                  mm: ['၁။ Excel Table Shortcut ကဘာလဲ။', '၂။ Table မပြုလုပ်မီ Header လိုသလား။', '၃။ My table has headers ကို ဘာကြောင့်ရွေးသလဲ။', '၄။ Table Design Tab ဘယ်အချိန်ပေါ်သလဲ။', '၅။ Table Style က ဘာပြောင်းသလဲ။', '၆။ Total Row ကို ဘယ်မှာဖွင့်သလဲ။', '၇။ Table ထဲ Row အသစ်ထည့်လျှင် ဘာဖြစ်သလဲ။', '၈။ Table နှင့် ပုံမှန် Range ကွာခြားချက်တစ်ခုရေးပါ။', '၉။ Table မှ Filter လုပ်နိုင်သလား။', '၁၀။ Table Name ပြောင်းနိုင်သလား။']
+                }
+              },
+              {
+                title: { en: 'Practical Workspace', mm: 'လက်တွေ့လုပ်ရန်နေရာ' },
+                en: createExcelTable(
+                  ['No', 'Student Name', 'Gender', 'Age', 'City'],
+                  [
+                    ['1', 'Aung Aung', 'Male', '20', 'Yangon'],
+                    ['2', 'Su Su', 'Female', '21', 'Mandalay'],
+                    ['3', 'Mg Mg', 'Male', '22', 'Bago'],
+                    ['4', 'Mya Mya', 'Female', '20', 'Yangon'],
+                    ['5', 'Ko Ko', 'Male', '23', 'Naypyidaw']
+                  ]
+                ),
+                mm: 'ဤသည်မှာ ကျောင်းသားစာရင်း ဇယားဖြစ်ပါသည်။',
+                steps: [], exercise: null
+              }
+            ]
+          },
+          {
+            id: 'L19',
+            title: { en: 'Page Setup & Printing', mm: 'စာမျက်နှာ ပြင်ဆင်ခြင်းနှင့် ပရင့်ထုတ်ခြင်း' },
+            subtitle: { en: 'Printing your work', mm: 'သင့်အလုပ်ကို ပရင့်ထုတ်ခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Page Layout Tab ကိုဖွင့်ပါ။\n2. Orientation > Landscape ရွေးပါ။\n3. Size > A4 ရွေးပါ။\n4. Margins > Narrow ရွေးပါ။\n5. လိုအပ်သော Range ကိုရွေးပြီး Print Area > Set Print Area လုပ်ပါ။\n6. Ctrl+P နှိပ်ပြီး Print Preview ကြည့်ပါ။\n7. Scaling မှာ Fit All Columns on One Page စမ်းပါ။\n8. လိုအပ်ပါက Portrait ပြန်ရွေးပါ။',
+                mm: '၁။ Page Layout Tab ကိုဖွင့်ပါ။\n၂။ Orientation > Landscape ရွေးပါ။\n၃။ Size > A4 ရွေးပါ။\n၄။ Margins > Narrow ရွေးပါ။\n၅။ လိုအပ်သော Range ကိုရွေးပြီး Print Area > Set Print Area လုပ်ပါ။\n၆။ Ctrl+P နှိပ်ပြီး Print Preview ကြည့်ပါ။\n၇။ Scaling မှာ Fit All Columns on One Page စမ်းပါ။\n၈။ လိုအပ်ပါက Portrait ပြန်ရွေးပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Page Orientation အမျိုးအစား ၂ မျိုးရေးပါ။', 'Landscape ဆိုတာဘာလဲ။', 'Portrait ဆိုတာဘာလဲ။', 'A4 Paper Size ကို ဘယ် Tab မှာရွေးသလဲ။', 'Print Area ဆိုတာဘာလဲ။', 'Print Preview Shortcut ကဘာလဲ။', 'Margins ဆိုတာဘာလဲ။', 'Fit All Columns on One Page က ဘာလုပ်သလဲ။', 'Print မလုပ်မီ ဘာစစ်သင့်သလဲ။', 'Page Break Preview ကို ဘာအတွက်သုံးသလဲ။'],
+                  mm: ['၁။ Page Orientation အမျိုးအစား ၂ မျိုးရေးပါ။', '၂။ Landscape ဆိုတာဘာလဲ။', '၃။ Portrait ဆိုတာဘာလဲ။', '၄။ A4 Paper Size ကို ဘယ် Tab မှာရွေးသလဲ။', '၅။ Print Area ဆိုတာဘာလဲ။', '၆။ Print Preview Shortcut ကဘာလဲ။', '၇။ Margins ဆိုတာဘာလဲ။', '၈။ Fit All Columns on One Page က ဘာလုပ်သလဲ။', '၉။ Print မလုပ်မီ ဘာစစ်သင့်သလဲ။', '၁၀။ Page Break Preview ကို ဘာအတွက်သုံးသလဲ။']
+                }
+              }
+            ]
+          },
+          {
+            id: 'L20',
+            title: { en: 'Mini Project', mm: 'အသေးစား ပရောဂျက်' },
+            subtitle: { en: 'Putting it all together', mm: 'အားလုံးကို ပေါင်းစည်းခြင်း' },
+            portions: [
+              {
+                title: { en: 'Teacher Demonstration', mm: 'ဆရာပြသရန်' },
+                en: '1. Workbook အသစ်ဖန်တီးပြီး Student_Master နှင့် Student_Marks Sheet နှစ်ခုဖန်တီးပါ။\n2. Student_Master တွင် ID၊ Name၊ Gender၊ Age၊ City၊ Phone ထည့်ပါ။\n3. Student_Marks တွင် ID၊ Name၊ English၊ Math၊ Computer၊ Total၊ Average ထည့်ပါ။\n4. Total အတွက် =SUM(C2:E2) ရေးပါ။\n5. Average အတွက် =AVERAGE(C2:E2) ရေးပါ။\n6. Formula များကို Fill Handle ဖြင့်အောက်သို့ကူးပါ။\n7. Heading များ Format ပြင်ပြီး Borders ထည့်ပါ။\n8. Ctrl+T ဖြင့် Table ပြုလုပ်ပါ။\n9. Name A-Z Sort နှင့် City Filter လုပ်ပါ။\n10. Insert > Column Chart ဖြင့် Chart ထည့်ပါ။\n11. Page Layout မှ A4 နှင့် Print Area သတ်မှတ်ပါ။\n12. Ctrl+S ဖြင့် Student_Management_Project.xlsx သိမ်းပါ။',
+                mm: '၁။ Workbook အသစ်ဖန်တီးပြီး Student_Master နှင့် Student_Marks Sheet နှစ်ခုဖန်တီးပါ။\n၂။ Student_Master တွင် ID၊ Name၊ Gender၊ Age၊ City၊ Phone ထည့်ပါ။\n၃။ Student_Marks တွင် ID၊ Name၊ English၊ Math၊ Computer၊ Total၊ Average ထည့်ပါ။\n၄။ Total အတွက် =SUM(C2:E2) ရေးပါ။\n၅။ Average အတွက် =AVERAGE(C2:E2) ရေးပါ။\n၆။ Formula များကို Fill Handle ဖြင့်အောက်သို့ကူးပါ။\n၇။ Heading များ Format ပြင်ပြီး Borders ထည့်ပါ။\n၈။ Ctrl+T ဖြင့် Table ပြုလုပ်ပါ။\n၉။ Name A-Z Sort နှင့် City Filter လုပ်ပါ။\n၁၀။ Insert > Column Chart ဖြင့် Chart ထည့်ပါ။\n၁၁။ Page Layout မှ A4 နှင့် Print Area သတ်မှတ်ပါ။\n၁၂။ Ctrl+S ဖြင့် Student_Management_Project.xlsx သိမ်းပါ။',
+                steps: [],
+                exercise: {
+                  en: ['Workbook အမည်ကို ဘာပေးမလဲ။', 'အနည်းဆုံး Sheet ဘယ်နှစ်ခုဖန်တီးမလဲ။', 'Student ID ကို ဘာကြောင့်သုံးသလဲ။', 'Total Formula ရေးပါ။', 'Average Formula ရေးပါ။', 'Formula ကို Row အောက်သို့ ဘယ်လိုကူးမလဲ။', 'Data ကို Table ပြောင်းရန် Shortcut ကဘာလဲ။', 'Name A-Z စီရန် ဘယ် Tab သုံးသလဲ။', 'City တစ်ခုတည်းပြရန် ဘာသုံးသလဲ။', 'Chart ထည့်ရန် ဘယ် Tab သုံးသလဲ။'],
+                  mm: ['၁။ Workbook အမည်ကို ဘာပေးမလဲ။', '၂။ အနည်းဆုံး Sheet ဘယ်နှစ်ခုဖန်တီးမလဲ။', '၃။ Student ID ကို ဘာကြောင့်သုံးသလဲ။', '၄။ Total Formula ရေးပါ။', '၅။ Average Formula ရေးပါ။', '၆။ Formula ကို Row အောက်သို့ ဘယ်လိုကူးမလဲ။', '၇။ Data ကို Table ပြောင်းရန် Shortcut ကဘာလဲ။', '၈။ Name A-Z စီရန် ဘယ် Tab သုံးသလဲ။', '၉။ City တစ်ခုတည်းပြရန် ဘာသုံးသလဲ။', '၁၀။ Chart ထည့်ရန် ဘယ် Tab သုံးသလဲ။']
+                }
+              },
+              {
+                title: { en: 'Practical Workspace', mm: 'လက်တွေ့လုပ်ရန်နေရာ' },
+                en: createExcelTable(
+                  ['Student ID', 'Student Name', 'Gender', 'Age', 'City', 'Phone'],
+                  [
+                    ['ST001', 'Aung Aung', 'Male', '20', 'Yangon', '091234567'],
+                    ['ST002', 'Su Su', 'Female', '21', 'Mandalay', '092345678'],
+                    ['ST003', 'Mg Mg', 'Male', '22', 'Bago', '093456789'],
+                    ['ST004', 'Mya Mya', 'Female', '20', 'Yangon', '094567890'],
+                    ['ST005', 'Ko Ko', 'Male', '23', 'Naypyidaw', '095678901']
+                  ]
+                ) + '<br>' + createExcelTable(
+                  ['Student ID', 'Student Name', 'English', 'Math', 'Computer', 'Total', 'Average'],
+                  [
+                    ['ST001', 'Aung Aung', '80', '75', '90', '', ''],
+                    ['ST002', 'Su Su', '90', '85', '95', '', ''],
+                    ['ST003', 'Mg Mg', '70', '80', '75', '', ''],
+                    ['ST004', 'Mya Mya', '85', '90', '80', '', ''],
+                    ['ST005', 'Ko Ko', '60', '70', '65', '', '']
+                  ]
+                ),
+                mm: 'ဤသည်မှာ ကျောင်းသားအချက်အလက် ဇယား (၂) ခု ဖြစ်ပါသည်။',
+                steps: [], exercise: null
+              }
+            ]
+          }
+        ]
+      },
+      intermediate: { label: { en: 'Intermediate Level', mm: 'အလယ်အလတ် အဆင့်' }, icon: 'fa-chart-simple', lessons: [] },
+      advanced: { label: { en: 'Advanced Level', mm: 'အဆင့်မြင့် အဆင့်' }, icon: 'fa-rocket', lessons: [] },
+      professional: { label: { en: 'Professional Level', mm: 'ပရော်ဖက်ရှင်နယ် အဆင့်' }, icon: 'fa-crown', lessons: [] }
+    };
+
+    // ============================================================
+    // APP STATE
+    // ============================================================
+    let currentLevel = 'beginner';
+    let currentLessonId = 'L01';
+    const sidebarEl = document.getElementById('sidebar');
+    const contentPanelEl = document.getElementById('contentPanel');
+    const progressTextEl = document.getElementById('progressText');
+
+    function renderSidebar() {
+      let html = '';
+      const levels = ['beginner', 'intermediate', 'advanced', 'professional'];
+      levels.forEach(levelKey => {
+        const level = curriculum[levelKey];
+        if (!level) return;
+        const levelLessons = level.lessons || [];
+        html += `<div class="level-section">
+          <div class="level-header"><i class="fas ${level.icon || 'fa-book'}"></i> ${level.label.en} / ${level.label.mm}</div>
+          <div class="lesson-list">`;
+        if (levelLessons.length === 0) {
+          html += `<div style="padding:0.5rem 1rem; color:#94a3b8; font-size:0.85rem;">Coming soon...</div>`;
+        } else {
+          levelLessons.forEach(lesson => {
+            const isActive = (levelKey === currentLevel && lesson.id === currentLessonId);
+            html += `<div class="lesson-item ${isActive ? 'active' : ''}" data-level="${levelKey}" data-lesson="${lesson.id}">
+              <div class="lesson-num">${lesson.id}</div>
+              <div class="lesson-title">${lesson.title.en} <small>${lesson.title.mm}</small></div>
+            </div>`;
+          });
+        }
+        html += `</div></div>`;
+      });
+      sidebarEl.innerHTML = html;
+      sidebarEl.querySelectorAll('.lesson-item').forEach(item => {
+        item.addEventListener('click', () => {
+          currentLevel = item.dataset.level;
+          currentLessonId = item.dataset.lesson;
+          renderSidebar();
+          renderLessonContent();
+          updateProgress();
+        });
+      });
+    }
+
+    function renderLessonContent() {
+      const level = curriculum[currentLevel];
+      if (!level) return;
+      const lesson = level.lessons.find(l => l.id === currentLessonId);
+      if (!lesson) return;
+
+      let html = `<div class="lesson-content">
+        <span class="lesson-badge">${level.label.en} · ${lesson.id}</span>
+        <h1 class="lesson-heading">${lesson.title.en}</h1>
+        <div class="lesson-subheading">${lesson.title.mm}</div>`;
+
+      lesson.portions.forEach((portion, idx) => {
+        const isTable = portion.en.includes('<div class="excel-grid-wrap">');
+        html += `<div class="portion-card">
+          <div class="portion-title"><i class="fas fa-cube"></i> ${portion.title.en} / ${portion.title.mm}</div>
+          <div class="bilingual-block">
+            <div class="en" style="${isTable ? 'grid-column: span 2;' : ''}">
+              <p><strong>English:</strong></p>
+              <div style="margin-top: 0.5rem;">${portion.en}</div>
+            </div>
+            <div class="mm" style="${isTable ? 'display:none' : ''}">
+              <p><strong>မြန်မာ:</strong> ${portion.mm}</p>
+            </div>
+          </div>`;
+        if (portion.steps && portion.steps.length > 0) {
+          html += `<ol class="step-list">`;
+          portion.steps.forEach(step => {
+            html += `<li><div><div>${step.en}</div><div style="color:#475569; font-size:0.85rem;">${step.mm}</div></div></li>`;
+          });
+          html += `</ol>`;
+        }
+        if (portion.exercise) {
+          html += `<div class="exercise-box">
+            <h4><i class="fas fa-pencil-alt"></i> Student task / လေ့ကျင့်ခန်း</h4>
+            <ul>`;
+          portion.exercise.en.forEach((ex, i) => {
+            const mmEx = portion.exercise.mm[i] || '';
+            html += `<li><i class="fas fa-check-circle"></i> <div><div>${ex}</div><div style="color:#475569; font-size:0.8rem;">${mmEx}</div></div></li>`;
+          });
+          html += `</ul></div>`;
+        }
+        if (idx === 0 && !isTable) {
+          html += `<div class="img-placeholder"><i class="fas fa-image"></i><span>Excel Interface Diagram / Excel မျက်နှာပြင် ပုံစံ</span></div>`;
+        }
+        html += `</div>`;
+      });
+      html += `</div>`;
+      contentPanelEl.innerHTML = html;
+    }
+
+    function updateProgress() {
+      const allLessons = [];
+      Object.keys(curriculum).forEach(levelKey => {
+        const level = curriculum[levelKey];
+        if (level.lessons) level.lessons.forEach(lesson => allLessons.push({ level: levelKey, id: lesson.id }));
+      });
+      const total = allLessons.length;
+      const currentIndex = allLessons.findIndex(l => l.level === currentLevel && l.id === currentLessonId) + 1;
+      progressTextEl.innerText = `${currentIndex} / ${total} Lessons`;
+    }
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      alert('All content is presented bilingually (English + မြန်မာ).');
+    });
+
+    // Initialize immediately after DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderLessonContent();
+      updateProgress();
+    });
+  </script>
+</body>
+</html>
